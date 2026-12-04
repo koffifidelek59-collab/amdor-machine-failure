@@ -6,30 +6,34 @@
 
 ### Sensor-Based Risk Scoring and Tool Replacement Optimisation
 
+**AMDOR Analytics Data Science Internship 2026 &nbsp;·&nbsp; Programme 02, Manufacturing &nbsp;·&nbsp; Week 1 project**
+
 <br>
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![XGBoost](https://img.shields.io/badge/XGBoost-3.2-EC4E20?style=for-the-badge)
-![Survival analysis](https://img.shields.io/badge/Kaplan--Meier-survival-6A4C93?style=for-the-badge)
-![Report](https://img.shields.io/badge/Report-18%20pages-B51963?style=for-the-badge&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)
-
-**Data quality &nbsp;·&nbsp; Physical features &nbsp;·&nbsp; Leakage control &nbsp;·&nbsp; Model comparison &nbsp;·&nbsp; Cost-based threshold &nbsp;·&nbsp; Calibration &nbsp;·&nbsp; Reliability &nbsp;·&nbsp; Maintenance plan**
+Data quality &nbsp;·&nbsp; Physical features &nbsp;·&nbsp; Leakage control &nbsp;·&nbsp; Model comparison<br>
+Cost-based threshold &nbsp;·&nbsp; Calibration &nbsp;·&nbsp; Tool reliability &nbsp;·&nbsp; Maintenance plan
 
 <sub>
 
-[**Question**](#-the-maintenance-question) &nbsp;•&nbsp; [**Results**](#-seven-questions-seven-answers) &nbsp;•&nbsp; [**Plan**](#-the-maintenance-plan) &nbsp;•&nbsp; [**Evidence**](#-the-evidence) &nbsp;•&nbsp; [**Method**](#-method) &nbsp;•&nbsp; [**Model**](#-the-model) &nbsp;•&nbsp; [**Run it**](#-run-it)
+[**Question**](#the-maintenance-question) &nbsp;•&nbsp; [**Results**](#seven-questions-seven-answers) &nbsp;•&nbsp; [**Plan**](#the-maintenance-plan) &nbsp;•&nbsp; [**Evidence**](#the-evidence) &nbsp;•&nbsp; [**Method**](#method) &nbsp;•&nbsp; [**Model**](#the-model) &nbsp;•&nbsp; [**Run it**](#run-it)
 
 </sub>
-
-**AMDOR Analytics Data Science Internship 2026 &nbsp;·&nbsp; Programme 02, Manufacturing &nbsp;·&nbsp; Week 1 project**
 
 </div>
 
 <br>
 
-## 🎯 The maintenance question
+<div align="center">
+
+| Records | Failures | Tool cycles | Selected model | Test period | Coverage |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 10,000 | 339 (3.39 %) | 120 | XGBoost, PR-AUC 0.78 | 39 failures | 37 of 39 |
+
+</div>
+
+<br>
+
+## The maintenance question
 
 An unplanned stop is the most expensive form of maintenance. Production stops, technicians and spare parts are mobilised at short notice, parts are scrapped and orders are late. The maintenance team can inspect only a small share of the operations, so the question is where to spend that attention:
 
@@ -43,36 +47,36 @@ An unplanned stop is the most expensive form of maintenance. Production stops, t
 </tr>
 </table>
 
-This project answers both questions on **the 10,000 records of the AI4I 2020 dataset**, through one reproducible pipeline: **one supplied file → a quality audit → physical features → a leakage-free chronological test → a cost-based alert threshold → a replacement rule → a maintenance plan.**
+This project answers both questions on **the 10,000 records of the AI4I 2020 dataset**, through one reproducible pipeline: **one supplied file, a quality audit, physical features, a leakage-free chronological test, a cost-based alert threshold, a replacement rule, a maintenance plan.**
 
 > [!NOTE]
 > The five failure-mode flags are filled **after** a failure has been examined. The rule "any mode equals 1" alone reaches a recall of 0.973, so the flags are excluded from the inputs and kept only for the error analysis.
 
 <br>
 
-## ❓ Seven questions, seven answers
+## Seven questions, seven answers
 
 | | Question | Answer | |
 |:---:|---|---|:---:|
 | **Q1** | **What is in the data?** | **10,000 operations, 339 failures (3.39 %)**, one failure for 28.5 normal records. No missing value, no duplicate, no impossible reading. The label and the modes disagree on 27 records, all documented and kept. | <sub>Fig. 1</sub> |
 | **Q2** | **Which variables carry the signal?** | Three **physical features** built from the readings: temperature difference, mechanical power, tool load. Failures shift most in torque (**+1.06 sd**), tool load (+1.05) and power (+0.97). | <sub>Fig. 2</sub> |
-| **Q3** | **Do the failure modes have limits?** | Yes, and they are sharp. All **115 heat dissipation** failures sit at ΔT ≤ 8.6 K and speed ≤ 1,379 rpm; the **95 power** failures are exactly the records outside 3.5 to 9.0 kW; **overstrain** starts at a tool load of 11,003 min N m for L products. | <sub>Fig. 3</sub> |
+| **Q3** | **Do the failure modes have limits?** | Yes, and they are sharp. All **115 heat dissipation** failures sit at a temperature difference of 8.6 K or less with a speed of 1,379 rpm or less; the **95 power** failures are exactly the records outside 3.5 to 9.0 kW; **overstrain** starts at a tool load of 11,003 min N m for L products. | <sub>Fig. 3</sub> |
 | **Q4** | **Are the records in time order?** | Tool wear resets **119 times**, which gives **120 tool cycles** of about 84 operations on one machine (lag-one autocorrelation of the air temperature 0.999). The validation respects that order. | <sub>Fig. 4</sub> |
-| **Q5** | **Which model, and how good?** | **XGBoost**, CV PR-AUC **0.90** against 0.80 on raw readings only: the features matter more than the algorithm. A readable **depth-5 tree (20 rules) reaches 0.84**. On the future records: PR-AUC 0.78, **28 of 39 failures detected, 4 false alarms** at the cost-based threshold 0.51. | <sub>Fig. 5-7</sub> |
-| **Q6** | **Where does the model fail?** | **Overstrain 21/21 and power 10/10**, but **tool wear only 1/10**. The missed records have ordinary torque and power, so the sensors carry no information about them. Risk scores are close to probabilities: Brier skill score **0.60**, raised to **0.68** by an isotonic mapping. | <sub>Fig. 10</sub> |
+| **Q5** | **Which model, and how good?** | **XGBoost**, CV PR-AUC **0.90** against 0.80 on the raw readings alone: the features matter more than the algorithm. A readable **depth-5 tree (20 rules) reaches 0.84**. On the future records: PR-AUC 0.78, **28 of 39 failures detected, 4 false alarms** at the cost-based threshold 0.51. | <sub>Fig. 5 to 7</sub> |
+| **Q6** | **Where does the model fail?** | **Overstrain 21 of 21 and power 10 of 10**, but **tool wear only 1 of 10**. The missed records have ordinary torque and power, so the sensors carry no information about them. Risk scores stay close to probabilities: Brier skill score **0.60**, raised to **0.68** by an isotonic mapping. | <sub>Fig. 10</sub> |
 | **Q7** | **What about the invisible failures?** | A reliability answer. **No tool failed before 198 min**, then survival drops fast (66 % at 220 min). Replacing at **197 min costs 57 to 87 % less** than current practice, where tools run to a median of 215 min and 46 of 120 fail first. | <sub>Fig. 8</sub> |
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### ⚙️ Physics beats the algorithm
+### Physics beats the algorithm
 The temperature difference, the mechanical power and the tool load raise the PR-AUC from **0.80 to 0.90**. Random Forest and XGBoost then differ by less than one fold standard deviation.
 
 </td>
 <td width="50%" valign="top">
 
-### 🔧 Two tools for two problems
+### Two tools for two problems
 A classifier cannot see tool wear failures, so they are prevented instead of predicted. Model plus replacement rule cover **37 of the 39 test failures**.
 
 </td>
@@ -81,24 +85,24 @@ A classifier cannot see tool wear failures, so they are prevented instead of pre
 
 <br>
 
-## 🧰 The maintenance plan
+## The maintenance plan
 
 | | Action | Evidence |
 |:---:|---|---|
-| **1** | 🔍 **Inspect the riskiest 2 % of operations each day** | That slice holds **72 %** of the failures; the riskiest 1 % already holds 51 %. The ranked list is in [`results/inspection_list_test_period.csv`](results/inspection_list_test_period.csv). |
-| **2** | 🚨 **Alert at a risk score of 0.51** | The threshold that minimises cost when a missed failure costs ten false alarms. The cost curve is almost flat between 0.2 and 0.8, so the rule is not fragile. |
-| **3** | 🛠 **Replace every tool at 197 min of wear** | The first observed tool wear failure is at 198 min. This single rule prevents **9 of the 10** failures the model misses. |
-| **4** | 🧯 **Keep a safety margin, for example 190 min** | The optimum sits at the edge of the observed data, with 46 failures. The survival curve must be updated as new tool lifetimes are recorded. |
-| **5** | 📏 **Run the physical limits as simple alarms** | ΔT ≤ 8.6 K with speed ≤ 1,379 rpm, power outside 3.5 to 9.0 kW, tool load above the limit of the product quality. No model is needed for these. |
-| **6** | 🌡 **Watch the ambient temperature** | A warm period between records 4,000 and 6,000 raises the failure rate to **7.7 % against 2.3 %** elsewhere, and holds 108 of the 115 heat dissipation failures. |
-| **7** | 💰 **Replace the assumed costs by the plant costs** | The 10 to 1 ratio sets the alert threshold and the replacement age. Both move when the real costs are known. |
-| **8** | 📡 **Add vibration and timestamps to the next dataset** | Vibration is the classic early signal of tool wear, and timestamps allow a target such as "failure within the next *h* hours". |
+| **1** | **Inspect the riskiest 2 % of operations each day** | That slice holds **72 %** of the failures, and the riskiest 1 % already holds 51 %. The ranked list is in [`results/inspection_list_test_period.csv`](results/inspection_list_test_period.csv). |
+| **2** | **Alert at a risk score of 0.51** | The threshold that minimises cost when a missed failure costs ten false alarms. The cost curve is almost flat between 0.2 and 0.8, so the rule is not fragile. |
+| **3** | **Replace every tool at 197 min of wear** | The first observed tool wear failure is at 198 min. This single rule prevents **9 of the 10** failures the model misses. |
+| **4** | **Keep a safety margin, for example 190 min** | The optimum sits at the edge of the observed data, with 46 failures. The survival curve must be updated as new tool lifetimes are recorded. |
+| **5** | **Run the physical limits as simple alarms** | Temperature difference of 8.6 K or less with a speed of 1,379 rpm or less, power outside 3.5 to 9.0 kW, tool load above the limit of the product quality. No model is needed for these. |
+| **6** | **Watch the ambient temperature** | A warm period between records 4,000 and 6,000 raises the failure rate to **7.7 % against 2.3 %** elsewhere, and holds 108 of the 115 heat dissipation failures. |
+| **7** | **Replace the assumed costs by the plant costs** | The 10 to 1 ratio sets the alert threshold and the replacement age. Both move when the real costs are known. |
+| **8** | **Add vibration and timestamps to the next dataset** | Vibration is the classic early signal of tool wear, and timestamps allow a target such as "failure within the next *h* hours". |
 
 <br>
 
-## 📈 The evidence
+## The evidence
 
-<p align="center"><img src="figures/fig09_inspection.png" alt="Failures caught when the riskiest records are inspected first" width="70%"><br><b>The capture curve</b> · <sub>the riskiest 2 % of the operations hold 72 % of the failures</sub></p>
+<p align="center"><img src="figures/fig09_inspection.png" alt="Failures caught when the riskiest records are inspected first" width="70%"><br><b>The capture curve</b><br><sub>the riskiest 2 % of the operations hold 72 % of the failures</sub></p>
 
 <table>
 <tr>
@@ -119,7 +123,7 @@ A classifier cannot see tool wear failures, so they are prevented instead of pre
 
 <br>
 
-## 📄 The report and the presentation
+## The report and the presentation
 
 An 18-page report, [`report/AMDOR_Machine_Failure_Report.pdf`](report/AMDOR_Machine_Failure_Report.pdf), with its LaTeX source in [`report/latex/`](report/latex): the brief, the data, the features, the validation design, the model comparison, the threshold, the error analysis, the calibration, the reliability study, the maintenance plan and the limits.
 
@@ -127,7 +131,7 @@ The Friday presentation is [`slides/AMDOR_Machine_Failure_Presentation.pptx`](sl
 
 <br>
 
-## 🧪 Method
+## Method
 
 ```mermaid
 flowchart LR
@@ -143,7 +147,7 @@ flowchart LR
 ```
 
 <details>
-<summary><b>🧹 Data quality: what was checked and found</b> <sub>(click to expand)</sub></summary>
+<summary><b>Data quality: what was checked and found</b> <sub>(click to expand)</sub></summary>
 <br>
 
 The dataset is technically clean, and the problems that remain are in the labels, not the readings. Every check is in Section 6 of the notebook and in [`docs/datasheet.md`](docs/datasheet.md).
@@ -165,7 +169,7 @@ Extreme but plausible operating points (speed up to 2,886 rpm, torque down to 3.
 </details>
 
 <details>
-<summary><b>🔒 Validation design: how leakage is avoided</b> <sub>(click to expand)</sub></summary>
+<summary><b>Validation design: how leakage is avoided</b> <sub>(click to expand)</sub></summary>
 <br>
 
 - **The mode flags are post-event information.** The rule "any mode equals 1" alone gives a recall of 0.973 and a precision of 0.948. The flags and the identifiers never enter the inputs.
@@ -176,7 +180,7 @@ Extreme but plausible operating points (speed up to 2,886 rpm, torque down to 3.
 </details>
 
 <details>
-<summary><b>📐 Models and scores</b> <sub>(click to expand)</sub></summary>
+<summary><b>Models and scores</b> <sub>(click to expand)</sub></summary>
 <br>
 
 Five-fold cross-validation on the training period, then one test on the future records. Missed failures and false alarms at the threshold 0.5, out of 39 test failures.
@@ -190,12 +194,12 @@ Five-fold cross-validation on the training period, then one test on the future r
 | XGBoost, raw readings | 0.804 | 0.717 | 10 | 32 | 2.1 s |
 | **XGBoost, with the physical features** | **0.900** | **0.781** | **11** | **4** | **2.5 s** |
 
-XGBoost is selected: as good as Random Forest, about ten times faster to train, and exactly explainable with TreeSHAP. The depth-5 tree is kept as the readable reference: 20 rules that recover the physics of the machine on their own.
+XGBoost is selected: as good as Random Forest, about ten times faster to train, and exactly explainable with TreeSHAP. The depth-5 tree is kept as the readable reference, with 20 rules that recover the physics of the machine on their own.
 
 </details>
 
 <details>
-<summary><b>📊 Statistical approach</b> <sub>(click to expand)</sub></summary>
+<summary><b>Statistical approach</b> <sub>(click to expand)</sub></summary>
 <br>
 
 - **Precision-recall curves and PR-AUC**, more informative than ROC on rare events, with recall and missed failures reported at the operating point.
@@ -208,7 +212,7 @@ XGBoost is selected: as good as Random Forest, about ten times faster to train, 
 </details>
 
 <details>
-<summary><b>📁 Repository structure</b> <sub>(click to expand)</sub></summary>
+<summary><b>Repository structure</b> <sub>(click to expand)</sub></summary>
 <br>
 
 ```
@@ -242,7 +246,7 @@ amdor-machine-failure/
 
 <br>
 
-## 🤖 The model
+## The model
 
 | Field | Value |
 |---|---|
@@ -251,7 +255,7 @@ amdor-machine-failure/
 | **Output** | risk score from 0 to 1, alert at **0.51**, isotonic mapping for calibrated probabilities |
 | **Training data** | AI4I 2020, records 1 to 8,000, in time order |
 | **Test results** | PR-AUC 0.78, ROC-AUC 0.96, recall 0.72, precision 0.88, Brier skill score 0.60 |
-| **By failure mode** | overstrain 21/21, power 10/10, tool wear 1/10, no mode 0/2 |
+| **By failure mode** | overstrain 21 of 21, power 10 of 10, tool wear 1 of 10, no mode 0 of 2 |
 | **Intended use** | rank operations for inspection, next to a tool replacement rule |
 | **Out of scope** | automatic shutdown, causal claims, another plant without retraining |
 
@@ -278,9 +282,9 @@ print(risk, risk >= meta["threshold"])             # score, and whether to inspe
 
 <br>
 
-## 🚀 Run it
+## Run it
 
-**🐍 Anaconda and JupyterLab (recommended)**
+**Anaconda and JupyterLab (recommended)**
 
 The conda environment `amdor-machine-failure` (Python 3.12, conda-forge) is described in [`environment.yml`](environment.yml). Open **Anaconda Prompt**, go to the project folder and create it once:
 
@@ -306,7 +310,7 @@ Open `machine_failure_prediction.ipynb` and choose *Run > Run All Cells*. A full
 | Use the environment from another Jupyter | `python -m ipykernel install --user --name amdor-machine-failure --display-name "Python (amdor-machine-failure)"` |
 | Remove the environment | `conda env remove -n amdor-machine-failure` |
 
-**☁️ Google Colab**
+**Google Colab**
 
 Upload the notebook and the `data/` folder, then run all cells. The notebook reads `data/ai4i2020.csv` with a relative path, so keep that folder next to it.
 
@@ -315,57 +319,37 @@ Upload the notebook and the `data/` folder, then run all cells. The notebook rea
 
 <br>
 
-## 📚 Data source and limits
+## Data source and limits
 
-- **`data/ai4i2020.csv`**, the AI4I 2020 predictive maintenance dataset supplied with the brief ([Matzka, 2020](https://doi.org/10.1109/AI4I49448.2020.00023); [UCI repository](https://doi.org/10.24432/C5HS5C)): 10,000 operations, 14 columns, 339 failures. No other data is used. Origin and content are documented in [`docs/datasheet.md`](docs/datasheet.md).
+**`data/ai4i2020.csv`**, the AI4I 2020 predictive maintenance dataset supplied with the brief ([Matzka, 2020](https://doi.org/10.1109/AI4I49448.2020.00023); [UCI repository](https://doi.org/10.24432/C5HS5C)): 10,000 operations, 14 columns, 339 failures. No other data is used. Origin and content are documented in [`docs/datasheet.md`](docs/datasheet.md).
 
 > [!IMPORTANT]
-> The data are **synthetic**, with sharp failure boundaries, so the scores here are an upper bound for plant data · **no vibration, timestamp or machine identifier** · the model **detects, it does not forecast**: it scores the operation being processed, with no warning horizon · the test period holds **39 failures and no heat dissipation failure**, so the confidence intervals are wide · the **cost ratios are assumptions** · feature contributions describe the model, not the physical causes.
+> The data are **synthetic**, with sharp failure boundaries, so the scores here are an upper bound for plant data. There is **no vibration, timestamp or machine identifier**. The model **detects, it does not forecast**: it scores the operation being processed, with no warning horizon. The test period holds **39 failures and no heat dissipation failure**, so the confidence intervals are wide. The **cost ratios are assumptions**. Feature contributions describe the model, not the physical causes.
 
 The model ranks operations for inspection and supports the maintenance team. It does not control equipment, does not prove causes and does not catch every failure.
 
 <br>
 
-## 🛠 Tech stack
+## Tech stack
 
-<div align="center">
+Python 3.12 &nbsp;·&nbsp; pandas &nbsp;·&nbsp; NumPy &nbsp;·&nbsp; scikit-learn &nbsp;·&nbsp; XGBoost &nbsp;·&nbsp; Matplotlib &nbsp;·&nbsp; joblib &nbsp;·&nbsp; JupyterLab &nbsp;·&nbsp; Anaconda &nbsp;·&nbsp; LaTeX
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
-![XGBoost](https://img.shields.io/badge/XGBoost-EC4E20?style=flat-square)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat-square)
-![JupyterLab](https://img.shields.io/badge/JupyterLab-F37626?style=flat-square&logo=jupyter&logoColor=white)
-![Anaconda](https://img.shields.io/badge/Anaconda-44A833?style=flat-square&logo=anaconda&logoColor=white)
-![LaTeX](https://img.shields.io/badge/LaTeX-008080?style=flat-square&logo=latex&logoColor=white)
-
-</div>
+The survival analysis and the replacement optimisation are written directly with NumPy, so every step stays readable.
 
 <br>
 
-## 👤 Author
-
-<table>
-<tr>
-<td>
+## Author
 
 **KOUAME Koffi Fidèle**<br>
-Data Science Intern, AMDOR Analytics (ID AMD-2026-47791) · 28 November to 20 December 2026<br>
+Data Science Intern, AMDOR Analytics (ID AMD-2026-47791), 28 November to 20 December 2026<br>
 MSc Energy and Green Hydrogen (System Analysis), WASCAL IMP-EGH
 
-[![Email](https://img.shields.io/badge/Email-koffifidelek59%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:koffifidelek59@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Koffi%20Fidèle%20Kouame-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/koffi-fidele-kouame/)
-[![GitHub](https://img.shields.io/badge/GitHub-koffifidelek59--collab-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/koffifidelek59-collab)
+Email: [koffifidelek59@gmail.com](mailto:koffifidelek59@gmail.com) &nbsp;·&nbsp; LinkedIn: [koffi-fidele-kouame](https://www.linkedin.com/in/koffi-fidele-kouame/) &nbsp;·&nbsp; GitHub: [koffifidelek59-collab](https://github.com/koffifidelek59-collab)
 
-</td>
-</tr>
-</table>
+<br>
 
 <div align="center">
 
-<sub>Code and documentation under the [MIT License](LICENSE) · data under the terms of their original source</sub>
-
-⭐ **If this project is useful to you, consider giving it a star.**
+<sub>Code and documentation under the <a href="LICENSE">MIT License</a> · data under the terms of their original source</sub>
 
 </div>
