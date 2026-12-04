@@ -1,0 +1,22 @@
+# Conda environment of the AMDOR machine failure prediction project.
+#
+# In Anaconda Prompt, from this folder:
+#   conda env create -f environment.yml
+#   conda activate amdor-machine-failure
+#   jupyter lab
+#
+# Update after a change of this file:  conda env update -f environment.yml --prune
+# Remove the environment:              conda env remove -n amdor-machine-failure
+name: amdor-machine-failure
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pandas=3.1.1
+  - numpy=2.4.6
+  - scikit-learn=1.9.1
+  - xgboost=3.2.0
+  - matplotlib=3.11.2
+  - joblib=1.6.0
+  - jupyterlab=4.6.6
+  - ipykernel=7.4.0
