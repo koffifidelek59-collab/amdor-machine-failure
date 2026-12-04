@@ -1,0 +1,138 @@
+{
+  "threshold": 0.28,
+  "features": [
+    "air_K",
+    "process_K",
+    "speed_rpm",
+    "torque_Nm",
+    "wear_min",
+    "delta_T_K",
+    "power_kW",
+    "strain_kminNm",
+    "quality"
+  ],
+  "test": {
+    "tp": 28,
+    "fp": 15,
+    "fn": 11
+  },
+  "recall_ci": [
+    0.576,
+    0.85
+  ],
+  "precision_ci": [
+    0.511,
+    0.786
+  ],
+  "capacity": {
+    "top 1 %": 51.3,
+    "top 2 %": 71.8,
+    "top 5 %": 79.5,
+    "top 10 %": 89.7
+  },
+  "best_age": {
+    "2": [
+      202,
+      5.035678055233904
+    ],
+    "5": [
+      197,
+      5.0761421319796955
+    ],
+    "10": [
+      197,
+      5.0761421319796955
+    ],
+    "20": [
+      197,
+      5.0761421319796955
+    ]
+  },
+  "today_cost": {
+    "2": 6.461,
+    "5": 11.832,
+    "10": 20.784,
+    "20": 38.688
+  },
+  "covered": 37,
+  "calibration": {
+    "XGBoost scores": [
+      0.0075,
+      0.6119,
+      0.0231
+    ],
+    "after isotonic recalibration": [
+      0.0063,
+      0.6749,
+      0.0181
+    ]
+  },
+  "scores": [
+    {
+      "model": "Majority class",
+      "CV PR-AUC": 0.0375,
+      "CV sd": 0.0,
+      "CV ROC-AUC": 0.5,
+      "test PR-AUC": 0.0195,
+      "test ROC-AUC": 0.5,
+      "missed @0.5": 39,
+      "false alarms @0.5": 0,
+      "seconds": 0.0593
+    },
+    {
+      "model": "Logistic Regression",
+      "CV PR-AUC": 0.4647,
+      "CV sd": 0.0405,
+      "CV ROC-AUC": 0.926,
+      "test PR-AUC": 0.3888,
+      "test ROC-AUC": 0.9227,
+      "missed @0.5": 13,
+      "false alarms @0.5": 97,
+      "seconds": 0.3125
+    },
+    {
+      "model": "Decision tree (depth 5)",
+      "CV PR-AUC": 0.8422,
+      "CV sd": 0.0373,
+      "CV ROC-AUC": 0.9487,
+      "test PR-AUC": 0.7379,
+      "test ROC-AUC": 0.8921,
+      "missed @0.5": 5,
+      "false alarms @0.5": 89,
+      "seconds": 0.2453
+    },
+    {
+      "model": "Random Forest",
+      "CV PR-AUC": 0.9029,
+      "CV sd": 0.0371,
+      "CV ROC-AUC": 0.9777,
+      "test PR-AUC": 0.7831,
+      "test ROC-AUC": 0.9649,
+      "missed @0.5": 11,
+      "false alarms @0.5": 4,
+      "seconds": 14.5589
+    },
+    {
+      "model": "XGBoost, raw readings",
+      "CV PR-AUC": 0.8065,
+      "CV sd": 0.0591,
+      "CV ROC-AUC": 0.9765,
+      "test PR-AUC": 0.7225,
+      "test ROC-AUC": 0.9719,
+      "missed @0.5": 9,
+      "false alarms @0.5": 26,
+      "seconds": 2.1465
+    },
+    {
+      "model": "XGBoost",
+      "CV PR-AUC": 0.8991,
+      "CV sd": 0.0413,
+      "CV ROC-AUC": 0.9801,
+      "test PR-AUC": 0.7822,
+      "test ROC-AUC": 0.9613,
+      "missed @0.5": 11,
+      "false alarms @0.5": 3,
+      "seconds": 2.517
+    }
+  ]
+}
