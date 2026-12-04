@@ -1,0 +1,19 @@
+{
+  "model": "XGBoost",
+  "features": [
+    "air_K",
+    "process_K",
+    "speed_rpm",
+    "torque_Nm",
+    "wear_min",
+    "delta_T_K",
+    "power_kW",
+    "strain_kminNm",
+    "quality"
+  ],
+  "threshold": 0.28,
+  "trained_on_udi": [
+    1,
+    8000
+  ]
+}
